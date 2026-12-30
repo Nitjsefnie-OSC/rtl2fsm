@@ -1,0 +1,43 @@
+name: OSC pictures
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_ref:
+        description: 'Commit SHA'
+        required: true
+        type: string
+      netlist:
+        description: 'Name of a netlist in tests/netlists'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  pictures:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.target_ref }}
+      - run: |
+          printf 'checked-out SHA: %s\n' "$(git rev-parse HEAD)"
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends graphviz poppler-utils \
+            texlive-latex-base texlive-latex-extra texlive-pictures
+      - env:
+          NETLIST: ${{ inputs.netlist }}
+        run: |
+          mkdir out && cd out
+          for layout in circle row column dot; do
+            python3 ../rtl2fsm.py --json "../tests/netlists/$NETLIST.json" --layout $layout --standalone -o $layout.tex
+            pdflatex -interaction=nonstopmode -halt-on-error $layout.tex > /dev/null
+            pdftoppm -r 150 -png -singlefile $layout.pdf $layout
+          done
+          python3 ../rtl2fsm.py --json "../tests/netlists/$NETLIST.json" --format dot | dot -Tpng -o graphviz.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pictures
+          path: out/*.png
