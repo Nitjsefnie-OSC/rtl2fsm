@@ -106,6 +106,14 @@ CASES = [
      "sim": {"inputs": {"valid": 1, "last": 1, "clear": 1},
              "outputs": ["ready_next"], "registers": ["ready"],
              "own": ["seen"], "reset": ("rst", 0)}},
+    # an "if" behind the reset that names the reset (see the design)
+    {"name": "late_trap", "file": "late_trap.v", "top": "late_trap",
+     "sv": False, "fsm": "state",
+     "sim": {"inputs": {"req": 1, "legal": 1, "done": 1},
+             "outputs": ["busy", "trap"], "reset": ("rst_n", 1)}},
+    # more signals than the limit for full conditions
+    {"name": "many_requests", "file": "many_requests.v",
+     "top": "many_requests", "sv": False, "fsm": "state", "sim": None},
     # a controller with two instances. The simulation test needs its
     # conditions at the ports of the top module, so it is not simulated
     {"name": "two_ports", "file": "two_ports.v", "top": "two_ports",

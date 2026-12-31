@@ -1,0 +1,336 @@
+{
+ "creator": "Yosys 0.69 (git sha1 9f75ca1f9, Release, Clang /workspace/YoWASP/yosys/wasi-sdk-33.0-x86_64-linux/share/cmake/../..//bin/clang++ 22.1.0)",
+ "modules": {
+  "late_trap": {
+   "attributes": {
+    "src": "tests/designs/late_trap.v:5.1-33.10",
+    "top": "00000000000000000000000000000001"
+   },
+   "cells": {
+    "$fsm$\\state$22": {
+     "attributes": {
+      "fsm_encoding": "auto",
+      "src": "tests/designs/late_trap.v:16.15-16.20"
+     },
+     "connections": {
+      "ARST": [
+       "0"
+      ],
+      "CLK": [
+       2
+      ],
+      "CTRL_IN": [
+       3,
+       4,
+       6,
+       9
+      ],
+      "CTRL_OUT": [
+       7,
+       8
+      ]
+     },
+     "hide_name": 1,
+     "parameters": {
+      "ARST_POLARITY": "1",
+      "CLK_POLARITY": "1",
+      "CTRL_IN_WIDTH": "00000000000000000000000000000100",
+      "CTRL_OUT_WIDTH": "00000000000000000000000000000010",
+      "NAME": "\\state",
+      "STATE_BITS": "00000000000000000000000000000010",
+      "STATE_NUM": "00000000000000000000000000000011",
+      "STATE_NUM_LOG2": "00000000000000000000000000000010",
+      "STATE_RST": "00000000000000000000000000000000",
+      "STATE_TABLE": "011000",
+      "TRANS_NUM": "00000000000000000000000000001011",
+      "TRANS_TABLE": "100-011000100--01000100-110100101---00000101-11001010--010010100-10101011---0001000--01010001---0010000--10010"
+     },
+     "port_directions": {
+      "ARST": "input",
+      "CLK": "input",
+      "CTRL_IN": "input",
+      "CTRL_OUT": "output"
+     },
+     "type": "$fsm"
+    },
+    "$logic_and$tests/designs/late_trap.v:30$5": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:30.13-30.25"
+     },
+     "connections": {
+      "A": [
+       3
+      ],
+      "B": [
+       4
+      ],
+      "Y": [
+       10
+      ]
+     },
+     "hide_name": 1,
+     "parameters": {
+      "A_SIGNED": "00000000000000000000000000000000",
+      "A_WIDTH": "00000000000000000000000000000001",
+      "B_SIGNED": "00000000000000000000000000000000",
+      "B_WIDTH": "00000000000000000000000000000001",
+      "Y_WIDTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "A": "input",
+      "B": "input",
+      "Y": "output"
+     },
+     "type": "$logic_and"
+    },
+    "$logic_and$tests/designs/late_trap.v:30$7": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:30.13-30.35"
+     },
+     "connections": {
+      "A": [
+       10
+      ],
+      "B": [
+       11
+      ],
+      "Y": [
+       9
+      ]
+     },
+     "hide_name": 1,
+     "parameters": {
+      "A_SIGNED": "00000000000000000000000000000000",
+      "A_WIDTH": "00000000000000000000000000000001",
+      "B_SIGNED": "00000000000000000000000000000000",
+      "B_WIDTH": "00000000000000000000000000000001",
+      "Y_WIDTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "A": "input",
+      "B": "input",
+      "Y": "output"
+     },
+     "type": "$logic_and"
+    },
+    "$logic_not$tests/designs/late_trap.v:30$6": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:30.29-30.35"
+     },
+     "connections": {
+      "A": [
+       5
+      ],
+      "Y": [
+       11
+      ]
+     },
+     "hide_name": 1,
+     "parameters": {
+      "A_SIGNED": "00000000000000000000000000000000",
+      "A_WIDTH": "00000000000000000000000000000001",
+      "Y_WIDTH": "00000000000000000000000000000001"
+     },
+     "port_directions": {
+      "A": "input",
+      "Y": "output"
+     },
+     "type": "$logic_not"
+    }
+   },
+   "netnames": {
+    "$0\\state[1:0]": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:21.5-32.8"
+     },
+     "bits": [
+      12,
+      13
+     ],
+     "hide_name": 1
+    },
+    "$logic_and$tests/designs/late_trap.v:30$5_Y": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:30.13-30.25"
+     },
+     "bits": [
+      10
+     ],
+     "hide_name": 1
+    },
+    "$logic_and$tests/designs/late_trap.v:30$7_Y": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:30.13-30.35"
+     },
+     "bits": [
+      9
+     ],
+     "hide_name": 1
+    },
+    "$logic_not$tests/designs/late_trap.v:30$6_Y": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:30.29-30.35"
+     },
+     "bits": [
+      11
+     ],
+     "hide_name": 1
+    },
+    "$procmux$12_CMP": {
+     "attributes": {},
+     "bits": [
+      14
+     ],
+     "hide_name": 1
+    },
+    "$procmux$15_CMP": {
+     "attributes": {},
+     "bits": [
+      15
+     ],
+     "hide_name": 1
+    },
+    "IDLE": {
+     "attributes": {
+      "localparam": "00000000000000000000000000000001",
+      "src": "tests/designs/late_trap.v:14.35-14.39"
+     },
+     "bits": [
+      "1",
+      "0"
+     ],
+     "hide_name": 0
+    },
+    "RUN": {
+     "attributes": {
+      "localparam": "00000000000000000000000000000001",
+      "src": "tests/designs/late_trap.v:14.48-14.51"
+     },
+     "bits": [
+      "0",
+      "1"
+     ],
+     "hide_name": 0
+    },
+    "TRAP": {
+     "attributes": {
+      "localparam": "00000000000000000000000000000001",
+      "src": "tests/designs/late_trap.v:14.22-14.26"
+     },
+     "bits": [
+      "0",
+      "0"
+     ],
+     "hide_name": 0
+    },
+    "busy": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:11.18-11.22"
+     },
+     "bits": [
+      7
+     ],
+     "hide_name": 0
+    },
+    "clk": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:6.18-6.21"
+     },
+     "bits": [
+      2
+     ],
+     "hide_name": 0
+    },
+    "done": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:10.18-10.22"
+     },
+     "bits": [
+      6
+     ],
+     "hide_name": 0
+    },
+    "legal": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:9.18-9.23"
+     },
+     "bits": [
+      5
+     ],
+     "hide_name": 0
+    },
+    "req": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:8.18-8.21"
+     },
+     "bits": [
+      4
+     ],
+     "hide_name": 0
+    },
+    "rst_n": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:7.18-7.23"
+     },
+     "bits": [
+      3
+     ],
+     "hide_name": 0
+    },
+    "trap": {
+     "attributes": {
+      "src": "tests/designs/late_trap.v:12.18-12.22"
+     },
+     "bits": [
+      8
+     ],
+     "hide_name": 0
+    }
+   },
+   "ports": {
+    "busy": {
+     "bits": [
+      7
+     ],
+     "direction": "output"
+    },
+    "clk": {
+     "bits": [
+      2
+     ],
+     "direction": "input"
+    },
+    "done": {
+     "bits": [
+      6
+     ],
+     "direction": "input"
+    },
+    "legal": {
+     "bits": [
+      5
+     ],
+     "direction": "input"
+    },
+    "req": {
+     "bits": [
+      4
+     ],
+     "direction": "input"
+    },
+    "rst_n": {
+     "bits": [
+      3
+     ],
+     "direction": "input"
+    },
+    "trap": {
+     "bits": [
+      8
+     ],
+     "direction": "output"
+    }
+   }
+  }
+ }
+}

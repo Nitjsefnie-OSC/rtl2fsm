@@ -670,9 +670,19 @@ def own_values(diagram, state, value):
     return found
 
 
-def simulate(test, case, design):
+def simulate(test, case, design, table=False):
     """Compare the extracted transitions of a design with a simulation of
-    every state and every input combination."""
+    every state and every input combination. With table=True the machine
+    counts as one that depends on too many signals."""
+    if table:
+        with mock.patch.object(rtl2fsm.Diagram, "make_rows",
+                               side_effect=rtl2fsm.TooMany), \
+                mock.patch.object(rtl2fsm, "warn"):
+            return simulate_machine(test, case, design, False)
+    return simulate_machine(test, case, design, True)
+
+
+def simulate_machine(test, case, design, complete):
     sim = case["sim"]
     top, register = case["top"], case["fsm"]
     module = rtl2fsm.Module(top, design["modules"][top])
@@ -692,27 +702,39 @@ def simulate(test, case, design):
                 rtl2fsm.Diagram(machine, None, False, transfers, True),
                 rtl2fsm.Diagram(machine, None, True, transfers, common=False)]
     names = [name for name, _ in diagram.targets]
-    test.assertEqual(set(names), set(sim["outputs"]))
     registers = list(diagram.registered)
-    test.assertEqual(set(registers), set(sim.get("registers", [])))
     # the outputs with conditions of their own are simulated with the others
     drawn_once = names + registers
     own = {name for cases_ in diagram.own.values() for name, _, _ in cases_}
-    test.assertEqual(own, set(sim.get("own", [])))
+    if complete:
+        test.assertEqual((set(names), set(registers), own), (
+            set(sim["outputs"]), set(sim.get("registers", [])),
+            set(sim.get("own", []))))
     names = names + sorted(own - diagram.registers)
     registers = registers + sorted(own & diagram.registers)
     sizes = {name: len(diagram.signals[name][0]) for name in registers}
 
     def leaf(bit, env):
+        if bit in env:
+            return env[bit]
         if bit in module.public:
             name, index, _ = module.public[bit]
             return (env[name] >> index) & 1
-        a, op, b = re.match(r"^(\w+) (\S+) (\w+)$",
-                            module.literal(bit)[0]).groups()
+        found = re.match(r"^(\w+) (\S+) (\w+)$", module.literal(bit)[0])
+        if found and found.group(2) in OPERATORS:
+            a, op, b = found.groups()
 
-        def value(text):
-            return int(text) if text.isdigit() else env[text]
-        return int(OPERATORS[op](value(a), value(b)))
+            def value(text):
+                return int(text) if text.isdigit() else env[text]
+            return int(OPERATORS[op](value(a), value(b)))
+        # an input of the machine with logic behind it
+        cell = module.cells[module.driver[bit][0]]
+        known = {b: leaf(b, env)
+                 for port, bits in cell["connections"].items()
+                 if cell["port_directions"][port] == "input"
+                 for b in bits if isinstance(b, int)}
+        return module.cell_value(cell, module.driver[bit][2], known, set(),
+                                 {}, rtl2fsm.Touched())
 
     widths = list(sim["inputs"].items())
     vectors = list(itertools.product(*[range(1 << w) for _, w in widths]))
@@ -728,8 +750,18 @@ def simulate(test, case, design):
     bench += ["wire [%d:0] %s;" % (sizes[n] - 1, n) for n in registers]
     bench += ["reg [%d:0] e_%s;" % (sizes[n] - 1, n) for n in registers]
 
+    def given(state, vector):
+        """Names of the inputs, and bits that the state or the reset gives,
+        with their values."""
+        columns = zip(*[t[3] for t in machine.transitions if t[0] == state])
+        steady = {bit: column[0]
+                  for bit, column in zip(machine.outputs, columns)
+                  if len(set(column)) == 1}
+        return {**{n: x for (n, _), x in zip(widths, vector)}, **steady,
+                **machine.fixed, **machine.state_env(state)}
+
     def row_for(state, vector):
-        env = {n: x for (n, _), x in zip(widths, vector)}
+        env = given(state, vector)
         match = [row for row in rows if row[0] == state and
                  all(leaf(b, env) == v for b, v in row[1].items())]
         test.assertEqual(len(match), 1, (diagram.names[state], env))
@@ -740,7 +772,7 @@ def simulate(test, case, design):
     def check_arcs(state, vector, row):
         """The arc that the labels of the picture choose for an input has
         the target and the outputs of the row."""
-        env = {n: x for (n, _), x in zip(widths, vector)}
+        env = given(state, vector)
         for variant in variants:
             where = (diagram.names[state], env)
             full = {name: row[3][name] for name in drawn_once
@@ -858,6 +890,15 @@ class Simulation(unittest.TestCase):
                 with self.subTest(design=case["name"]):
                     with open(cases.netlist(case)) as handle:
                         simulate(self, case, json.load(handle))
+
+    def test_transition_tables(self):
+        """The same for the conditions that a machine with too many signals
+        gets."""
+        for case in cases.CASES:
+            if case["sim"]:
+                with self.subTest(design=case["name"]):
+                    with open(cases.netlist(case)) as handle:
+                        simulate(self, case, json.load(handle), True)
 
     @unittest.skipUnless(YOSYS, "Yosys is not installed")
     def test_random_machines(self):

@@ -228,7 +228,8 @@ def check(seed, yosys, folder):
                             "outputs": [n for n, _ in diagram.targets],
                             "registers": list(diagram.registered),
                             "own": [own[0] for own in diagram.own[0]]}}
-            test_rtl2fsm.simulate(Checks(), case, netlist)
+            for table in (False, True):
+                test_rtl2fsm.simulate(Checks(), case, netlist, table)
     except (Exception, SystemExit, rtl2fsm.Skip):
         return "FAIL", traceback.format_exc() + said.getvalue()
     return "ok", "%d states" % len(machine.codes)
