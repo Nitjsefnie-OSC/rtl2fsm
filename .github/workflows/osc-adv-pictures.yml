@@ -39,7 +39,7 @@ jobs:
           mkdir out && cd out
           for layout in grid circle row column dot; do
             python3 ../rtl2fsm.py --json "../tests/netlists/$NETLIST.json" $OPTIONS --layout $layout --standalone -o $layout.tex
-            pdflatex -interaction=nonstopmode -halt-on-error $layout.tex > /dev/null
+            pdflatex -interaction=nonstopmode -halt-on-error $layout.tex > $layout.log 2>&1 || { tail -40 $layout.log; exit 1; }
             pdftoppm -r 150 -png -singlefile $layout.pdf $layout
           done
           python3 ../rtl2fsm.py --json "../tests/netlists/$NETLIST.json" $OPTIONS --format dot | dot -Tpng -o graphviz.png
