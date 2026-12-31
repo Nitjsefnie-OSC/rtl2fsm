@@ -36,14 +36,16 @@ jobs:
           NETLIST: ${{ inputs.netlist }}
           OPTIONS: ${{ inputs.options }}
         run: |
-          mkdir out && cd out
+          mkdir out && cd out; failed=0
           for layout in grid circle row column dot; do
             python3 ../rtl2fsm.py --json "../tests/netlists/$NETLIST.json" $OPTIONS --layout $layout --standalone -o $layout.tex
-            pdflatex -interaction=nonstopmode -halt-on-error $layout.tex > $layout.log 2>&1 || { tail -40 $layout.log; exit 1; }
+            pdflatex -interaction=nonstopmode -halt-on-error $layout.tex > $layout.log 2>&1 || { tail -40 $layout.log; failed=1; continue; }
             pdftoppm -r 150 -png -singlefile $layout.pdf $layout
           done
           python3 ../rtl2fsm.py --json "../tests/netlists/$NETLIST.json" $OPTIONS --format dot | dot -Tpng -o graphviz.png
-      - uses: actions/upload-artifact@v4
+          exit $failed
+      - if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: pictures
           path: out/*.png
